@@ -1045,7 +1045,7 @@ button { cursor: pointer; }
   </section>
 
   <!-- =====================================================
-       문의 폼 (★ 9. FormSubmit AJAX로 monoworks.hq@gmail.com에 전송, 실패 시 mailto 자동 폴백)
+       문의 폼 (★ 9. Web3Forms로 monoworks.hq@gmail.com에 전송, 실패 시 mailto 자동 폴백)
        ===================================================== -->
   <section class="section" id="contact" aria-labelledby="contact-title" style="padding-top: 0;">
     <div class="container">
@@ -1162,14 +1162,17 @@ button { cursor: pointer; }
 
   /* =========================================================
      ★ 9. 문의 폼 설정
-     - FormSubmit(https://formsubmit.co) AJAX 엔드포인트로 문의를 이메일로 전송합니다.
-     - 처음 한 번은 monoworks.hq@gmail.com으로 오는 FormSubmit 확인 메일의
-       활성화 링크를 눌러야 전송이 시작됩니다.
-     - 전송에 실패하면 입력 내용을 그대로 담은 mailto: 링크(이메일 앱)로 자동 전환합니다.
-     - 다른 서비스로 바꾸려면 endpoint만 교체하면 됩니다.
+     - Web3Forms(https://web3forms.com) API로 문의를 monoworks.hq@gmail.com에 이메일로 전송합니다.
+     - access_key는 사이트에 공개해도 되는 Web3Forms 클라이언트 키입니다.
+     - 10초 안에 응답이 없거나 전송에 실패하면 입력 내용을 그대로 담은
+       mailto: 링크(이메일 앱)로 자동 전환합니다.
+     - 다른 서비스로 바꾸려면 endpoint와 accessKey를 교체하면 됩니다.
      ========================================================= */
   var FORM = {
-    endpoint: 'https://formsubmit.co/ajax/monoworks.hq@gmail.com',
+    endpoint: 'https://api.web3forms.com/submit',
+    accessKey: '376f81d5-aeb8-4f12-97a1-0342573dadde',
+    fromName: 'Monoworks Website',
+    timeoutMs: 10000,
     fallbackEmail: BRAND.email
   };
 
@@ -1348,37 +1351,48 @@ button { cursor: pointer; }
     var contact = (contactInput ? contactInput.value : '').trim().slice(0, 80);
     var message = (messageInput ? messageInput.value : '').trim().slice(0, 2000);
     var payload = {
+      access_key: FORM.accessKey,
+      subject: '[Monoworks] 신규 제작 문의 - ' + (name || '이름 없음'),
+      from_name: FORM.fromName,
       name: name,
       contact: contact,
       message: message,
       consent: '개인정보 수집·이용 동의 (3개월 보관 후 파기)',
-      _subject: '[모노웍스 문의] ' + (name || '이름 없음'),
-      _template: 'table',
-      _captcha: 'false'
+      botcheck: ''
     };
-    /* 연락처가 이메일이면 메일 답장(Reply-To)이 그 주소로 가게 합니다 */
-    if (looksLikeEmail(contact)) payload._replyto = contact;
+    /* 연락처가 이메일이면 Web3Forms의 이메일 필드에도 넣어 답장(Reply-To)이 그 주소로 가게 합니다 */
+    if (looksLikeEmail(contact)) payload.email = contact;
     return payload;
   }
 
   async function sendForm(payload) {
-    var res = await fetch(FORM.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    var data = null;
-    try { data = await res.json(); } catch (e) {}
-    if (!res.ok) throw new Error('FormSubmit error ' + res.status);
-    if (data && (data.success === false || data.success === 'false')) {
-      throw new Error(data.message || 'FormSubmit rejected the message');
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = null;
+    if (controller) timer = setTimeout(function () { controller.abort(); }, FORM.timeoutMs);
+    try {
+      var options = {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      };
+      if (controller) options.signal = controller.signal;
+      var res = await fetch(FORM.endpoint, options);
+      var data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) throw new Error('Web3Forms error ' + res.status);
+      if (!data || data.success !== true) {
+        throw new Error((data && data.message) || 'Web3Forms rejected the message');
+      }
+      return data;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
   function openMailFallback(payload) {
     var body = '이름: ' + payload.name + '\n연락처: ' + payload.contact + '\n\n' + payload.message;
     window.location.href = 'mailto:' + FORM.fallbackEmail +
-      '?subject=' + encodeURIComponent(payload._subject) +
+      '?subject=' + encodeURIComponent(payload.subject) +
       '&body=' + encodeURIComponent(body);
   }
 
