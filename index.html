@@ -501,6 +501,9 @@ button { cursor: pointer; }
 .form-status.is-success { display: block; background: var(--success-bg); color: var(--success-ink); border-color: var(--success-line); }
 .form-status.is-error { display: block; background: var(--error-bg); color: var(--error-ink); border-color: var(--error-line); }
 .form-note { font-size: .8rem; color: var(--muted); }
+.copy-email { margin-left: 4px; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: .78rem; line-height: 1.4; cursor: pointer; }
+.copy-email:hover { border-color: var(--accent); color: var(--accent); }
+.copy-email:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* =========================================================
    12. 푸터
@@ -1040,7 +1043,7 @@ button { cursor: pointer; }
   </section>
 
   <!-- =====================================================
-       문의 폼 (★ 9. 실제 전송 연결 방법은 README.md의 "문의 폼 연결하기"를 참고하세요)
+       문의 폼 (★ 9. FormSubmit AJAX로 monoworks.hq@gmail.com에 전송, 실패 시 mailto 자동 폴백)
        ===================================================== -->
   <section class="section" id="contact" aria-labelledby="contact-title" style="padding-top: 0;">
     <div class="container">
@@ -1089,7 +1092,7 @@ button { cursor: pointer; }
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/><path d="m11 5 5 5-5 5"/></svg>
           </button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="form-note">이 템플릿은 데모 모드입니다. 실제 전송 연결 방법은 README.md를 참고하세요.</p>
+          <p class="form-note">전송이 어려우면 <a href="mailto:monoworks.hq@gmail.com" data-brand-href="email" data-brand="email">monoworks.hq@gmail.com</a>으로 직접 보내 주세요. <button type="button" class="copy-email" id="copy-email">이메일 복사</button></p>
         </form>
       </div>
     </div>
@@ -1157,14 +1160,15 @@ button { cursor: pointer; }
 
   /* =========================================================
      ★ 9. 문의 폼 설정
-     - mode: 'demo'       → 실제 전송 없이 데모 확인 메시지만 표시 (기본값)
-     - mode: 'formspree'  → endpoint에 Formspree 주소를 넣으면 실제 전송
-       예) mode: 'formspree', endpoint: 'https://formspree.io/f/abcdefgh'
-     - Supabase 등 다른 서비스 연결 코드는 README.md를 참고하세요.
+     - FormSubmit(https://formsubmit.co) AJAX 엔드포인트로 문의를 이메일로 전송합니다.
+     - 처음 한 번은 monoworks.hq@gmail.com으로 오는 FormSubmit 확인 메일의
+       활성화 링크를 눌러야 전송이 시작됩니다.
+     - 전송에 실패하면 입력 내용을 그대로 담은 mailto: 링크(이메일 앱)로 자동 전환합니다.
+     - 다른 서비스로 바꾸려면 endpoint만 교체하면 됩니다.
      ========================================================= */
   var FORM = {
-    mode: 'demo',
-    endpoint: ''
+    endpoint: 'https://formsubmit.co/ajax/monoworks.hq@gmail.com',
+    fallbackEmail: BRAND.email
   };
 
   /* 화면 문구(접근성 라벨·폼 메시지) — index-en.html은 영어로 설정되어 있습니다 */
@@ -1177,8 +1181,9 @@ button { cursor: pointer; }
     formSuccess: function (name) {
       return '감사합니다, ' + name + '님! 문의가 접수되었습니다.';
     },
-    demoNote: ' (데모 모드 — 실제로는 전송되지 않습니다.)',
-    formError: '전송 중 문제가 생겼습니다. 이메일로 직접 문의해 주세요.'
+    formFallback: '전송이 원활하지 않아 이메일 앱으로 내용을 옮겼습니다. 열린 메일을 확인해 보내 주세요. 메일 앱이 열리지 않으면 monoworks.hq@gmail.com으로 직접 보내 주세요.',
+    copyEmailDone: '복사됨',
+    copyEmailFail: '복사 실패'
   };
 
   /* --- 브랜드 값 적용 --- */
@@ -1285,12 +1290,46 @@ button { cursor: pointer; }
     });
   });
 
+  /* --- 이메일 주소 복사 버튼 --- */
+  var copyBtn = document.getElementById('copy-email');
+  if (copyBtn) {
+    var copyLabel = copyBtn.textContent;
+    var copyTimer = null;
+    copyBtn.addEventListener('click', function () {
+      function done(ok) {
+        copyBtn.textContent = ok ? TEXT.copyEmailDone : TEXT.copyEmailFail;
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = copyLabel; }, 2000);
+      }
+      function legacyCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = BRAND.email;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done(ok);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(BRAND.email).then(function () { done(true); }, legacyCopy);
+      } else {
+        legacyCopy();
+      }
+    });
+  }
+
   /* --- 문의 폼 --- */
   var form = document.getElementById('contact-form');
   var statusEl = document.getElementById('form-status');
   var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
   var submitLabel = submitBtn ? submitBtn.innerHTML : '';
   var nameInput = document.getElementById('field-name');
+  var contactInput = document.getElementById('field-contact');
+  var messageInput = document.getElementById('field-message');
 
   function showStatus(kind, message) {
     if (!statusEl) return;
@@ -1298,31 +1337,63 @@ button { cursor: pointer; }
     statusEl.className = 'form-status is-' + kind;
   }
 
-  async function sendForm(formData) {
-    if (FORM.mode === 'formspree' && FORM.endpoint) {
-      var res = await fetch(FORM.endpoint, {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' }
-      });
-      if (!res.ok) throw new Error('Formspree error ' + res.status);
+  function looksLikeEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function collectInquiry() {
+    var name = (nameInput ? nameInput.value : '').trim().slice(0, 40);
+    var contact = (contactInput ? contactInput.value : '').trim().slice(0, 80);
+    var message = (messageInput ? messageInput.value : '').trim().slice(0, 2000);
+    var payload = {
+      name: name,
+      contact: contact,
+      message: message,
+      consent: '개인정보 수집·이용 동의 (3개월 보관 후 파기)',
+      _subject: '[모노웍스 문의] ' + (name || '이름 없음'),
+      _template: 'table',
+      _captcha: 'false'
+    };
+    /* 연락처가 이메일이면 메일 답장(Reply-To)이 그 주소로 가게 합니다 */
+    if (looksLikeEmail(contact)) payload._replyto = contact;
+    return payload;
+  }
+
+  async function sendForm(payload) {
+    var res = await fetch(FORM.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error('FormSubmit error ' + res.status);
+    if (data && (data.success === false || data.success === 'false')) {
+      throw new Error(data.message || 'FormSubmit rejected the message');
     }
-    /* mode === 'demo'이면 아무것도 전송하지 않습니다 */
+  }
+
+  function openMailFallback(payload) {
+    var body = '이름: ' + payload.name + '\n연락처: ' + payload.contact + '\n\n' + payload.message;
+    window.location.href = 'mailto:' + FORM.fallbackEmail +
+      '?subject=' + encodeURIComponent(payload._subject) +
+      '&body=' + encodeURIComponent(body);
   }
 
   if (form) {
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
-      /* 허니팟(스팸 방지)을 쓰고 싶다면 숨은 input을 추가하고 여기서 확인하면 됩니다 (README 참고) */
       var name = (nameInput ? nameInput.value : '').trim().slice(0, 30);
+      var payload = collectInquiry();
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = TEXT.formSending; }
       try {
-        await sendForm(new FormData(form));
-        showStatus('success', TEXT.formSuccess(name || '고객') + (FORM.mode === 'demo' ? TEXT.demoNote : ''));
+        await sendForm(payload);
+        showStatus('success', TEXT.formSuccess(name || '고객'));
         form.reset();
       } catch (err) {
-        showStatus('error', TEXT.formError);
+        openMailFallback(payload);
+        showStatus('error', TEXT.formFallback);
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitLabel; }
       }

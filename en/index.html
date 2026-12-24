@@ -501,6 +501,9 @@ button { cursor: pointer; }
 .form-status.is-success { display: block; background: var(--success-bg); color: var(--success-ink); border-color: var(--success-line); }
 .form-status.is-error { display: block; background: var(--error-bg); color: var(--error-ink); border-color: var(--error-line); }
 .form-note { font-size: .8rem; color: var(--muted); }
+.copy-email { margin-left: 4px; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: .78rem; line-height: 1.4; cursor: pointer; }
+.copy-email:hover { border-color: var(--accent); color: var(--accent); }
+.copy-email:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* =========================================================
    12. 푸터
@@ -1040,7 +1043,7 @@ button { cursor: pointer; }
   </section>
 
   <!-- =====================================================
-       Contact form (★ 9. See "문의 폼 연결하기" in README.md for connecting a real form)
+       Contact form (★ 9. Sends to monoworks.hq@gmail.com via FormSubmit AJAX, with mailto fallback)
        ===================================================== -->
   <section class="section" id="contact" aria-labelledby="contact-title" style="padding-top: 0;">
     <div class="container">
@@ -1089,7 +1092,7 @@ button { cursor: pointer; }
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/><path d="m11 5 5 5-5 5"/></svg>
           </button>
           <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <p class="form-note">This template runs in demo mode. See README.md for how to connect a real form.</p>
+          <p class="form-note">If sending fails, email <a href="mailto:monoworks.hq@gmail.com" data-brand-href="email" data-brand="email">monoworks.hq@gmail.com</a> directly. <button type="button" class="copy-email" id="copy-email">Copy email</button></p>
         </form>
       </div>
     </div>
@@ -1156,14 +1159,16 @@ button { cursor: pointer; }
 
   /* =========================================================
      ★ 9. Contact form settings
-     - mode: 'demo'       → shows a demo confirmation only (default)
-     - mode: 'formspree'  → actually sends when endpoint is set
-       e.g. mode: 'formspree', endpoint: 'https://formspree.io/f/abcdefgh'
-     - See README.md for a Supabase example.
+     - Sends inquiries to monoworks.hq@gmail.com through the FormSubmit AJAX endpoint.
+     - The first submission sends a confirmation email to monoworks.hq@gmail.com;
+       click its activation link once to start delivery.
+     - If sending fails, the page opens a mailto: link to the same inbox with the
+       message pre-filled.
+     - To use another service, replace endpoint only.
      ========================================================= */
   var FORM = {
-    mode: 'demo',
-    endpoint: ''
+    endpoint: 'https://formsubmit.co/ajax/monoworks.hq@gmail.com',
+    fallbackEmail: BRAND.email
   };
 
   /* UI labels & form messages (index.html uses Korean) */
@@ -1176,8 +1181,9 @@ button { cursor: pointer; }
     formSuccess: function (name) {
       return 'Thank you, ' + name + '! Your message has been received.';
     },
-    demoNote: ' (Demo mode — nothing was actually sent.)',
-    formError: 'Something went wrong while sending. Please email me directly instead.'
+    formFallback: 'Sending did not go through, so your message was moved to your email app. Please check and send it. If no mail app opened, email monoworks.hq@gmail.com directly.',
+    copyEmailDone: 'Copied',
+    copyEmailFail: 'Copy failed'
   };
 
   /* --- Apply brand values --- */
@@ -1284,12 +1290,46 @@ button { cursor: pointer; }
     });
   });
 
+  /* --- Copy email button --- */
+  var copyBtn = document.getElementById('copy-email');
+  if (copyBtn) {
+    var copyLabel = copyBtn.textContent;
+    var copyTimer = null;
+    copyBtn.addEventListener('click', function () {
+      function done(ok) {
+        copyBtn.textContent = ok ? TEXT.copyEmailDone : TEXT.copyEmailFail;
+        if (copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function () { copyBtn.textContent = copyLabel; }, 2000);
+      }
+      function legacyCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = BRAND.email;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done(ok);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(BRAND.email).then(function () { done(true); }, legacyCopy);
+      } else {
+        legacyCopy();
+      }
+    });
+  }
+
   /* --- Contact form --- */
   var form = document.getElementById('contact-form');
   var statusEl = document.getElementById('form-status');
   var submitBtn = form ? form.querySelector('button[type="submit"]') : null;
   var submitLabel = submitBtn ? submitBtn.innerHTML : '';
   var nameInput = document.getElementById('field-name');
+  var contactInput = document.getElementById('field-contact');
+  var messageInput = document.getElementById('field-message');
 
   function showStatus(kind, message) {
     if (!statusEl) return;
@@ -1297,16 +1337,47 @@ button { cursor: pointer; }
     statusEl.className = 'form-status is-' + kind;
   }
 
-  async function sendForm(formData) {
-    if (FORM.mode === 'formspree' && FORM.endpoint) {
-      var res = await fetch(FORM.endpoint, {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' }
-      });
-      if (!res.ok) throw new Error('Formspree error ' + res.status);
+  function looksLikeEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  }
+
+  function collectInquiry() {
+    var name = (nameInput ? nameInput.value : '').trim().slice(0, 40);
+    var contact = (contactInput ? contactInput.value : '').trim().slice(0, 80);
+    var message = (messageInput ? messageInput.value : '').trim().slice(0, 2000);
+    var payload = {
+      name: name,
+      contact: contact,
+      message: message,
+      consent: 'I agree to the collection and use of my personal information (kept for 3 months, then deleted).',
+      _subject: '[Monoworks inquiry] ' + (name || 'No name'),
+      _template: 'table',
+      _captcha: 'false'
+    };
+    /* If the contact is an email address, make email replies go straight to it */
+    if (looksLikeEmail(contact)) payload._replyto = contact;
+    return payload;
+  }
+
+  async function sendForm(payload) {
+    var res = await fetch(FORM.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error('FormSubmit error ' + res.status);
+    if (data && (data.success === false || data.success === 'false')) {
+      throw new Error(data.message || 'FormSubmit rejected the message');
     }
-    /* In 'demo' mode nothing is sent */
+  }
+
+  function openMailFallback(payload) {
+    var body = 'Name: ' + payload.name + '\nContact: ' + payload.contact + '\n\n' + payload.message;
+    window.location.href = 'mailto:' + FORM.fallbackEmail +
+      '?subject=' + encodeURIComponent(payload._subject) +
+      '&body=' + encodeURIComponent(body);
   }
 
   if (form) {
@@ -1314,13 +1385,15 @@ button { cursor: pointer; }
       e.preventDefault();
       if (!form.checkValidity()) { form.reportValidity(); return; }
       var name = (nameInput ? nameInput.value : '').trim().slice(0, 30);
+      var payload = collectInquiry();
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = TEXT.formSending; }
       try {
-        await sendForm(new FormData(form));
-        showStatus('success', TEXT.formSuccess(name || 'there') + (FORM.mode === 'demo' ? TEXT.demoNote : ''));
+        await sendForm(payload);
+        showStatus('success', TEXT.formSuccess(name || 'there'));
         form.reset();
       } catch (err) {
-        showStatus('error', TEXT.formError);
+        openMailFallback(payload);
+        showStatus('error', TEXT.formFallback);
       } finally {
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = submitLabel; }
       }
