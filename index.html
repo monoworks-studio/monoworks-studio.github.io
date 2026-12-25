@@ -189,6 +189,9 @@ button { cursor: pointer; }
 .work-grid .reveal:nth-child(3),
 .pricing-grid .reveal:nth-child(3),
 .process-grid .reveal:nth-child(3) { transition-delay: .18s; }
+.style-grid .reveal:nth-child(2) { transition-delay: .08s; }
+.style-grid .reveal:nth-child(3) { transition-delay: .16s; }
+.style-grid .reveal:nth-child(4) { transition-delay: .24s; }
 
 /* =========================================================
    4. 헤더 · 내비게이션
@@ -427,6 +430,112 @@ button { cursor: pointer; }
 .pricing-note { margin-top: 24px; font-size: .875rem; color: var(--muted); }
 
 /* =========================================================
+   9-2. 업종별 스타일 비교 카드
+   ========================================================= */
+.style-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.style-card {
+  display: flex; flex-direction: column; min-width: 0;
+  padding: 16px 16px 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.style-card:hover { transform: translateY(-4px); border-color: var(--line-strong); box-shadow: var(--shadow-md); }
+
+/* 미니 프리뷰 — 각 업종의 실제 배색을 그대로 사용 (이미지 없이 HTML/CSS만) */
+.style-preview {
+  height: 228px; padding: 13px;
+  display: flex; flex-direction: column; gap: 10px;
+  border-radius: 13px; overflow: hidden;
+  background: var(--sp-bg); color: var(--sp-ink);
+  border: 1px solid rgba(20, 22, 26, .07);
+  font-size: 10.5px; line-height: 1.35; letter-spacing: -0.01em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 8px 18px -14px rgba(20, 22, 26, .35);
+}
+.style-card--cafe    { --sp-bg: #FBF7F2; --sp-ink: #3E2723; --sp-accent: #C68B59; --sp-soft: #F1E4D6; --sp-surface: #FFFFFF; }
+.style-card--clinic  { --sp-bg: #F8FAF9; --sp-ink: #1E3A34; --sp-accent: #6B9080; --sp-soft: #E3EFEA; --sp-surface: #FFFFFF; }
+.style-card--academy { --sp-bg: #F7F8FC; --sp-ink: #1E293B; --sp-accent: #4F46E5; --sp-soft: #E8EAFB; --sp-surface: #FFFFFF; }
+.style-card--local   { --sp-bg: #FFFFFF; --sp-ink: #111827; --sp-accent: #0EA5E9; --sp-soft: #E0F4FD; --sp-surface: #F3F4F6; }
+
+.sp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sp-logo { font-size: 9.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.sp-nav { display: flex; gap: 5px; }
+.sp-nav i { display: block; width: 14px; height: 3px; border-radius: 999px; background: currentColor; opacity: .28; }
+.sp-eyebrow { display: block; font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sp-accent); }
+.sp-hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 9px; align-items: center; flex: 1; min-height: 0; }
+.sp-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.sp-hero-copy strong { font-size: 13px; line-height: 1.28; font-weight: 700; letter-spacing: -0.03em; }
+.sp-text { font-size: 9px; opacity: .72; line-height: 1.35; }
+.sp-photo { width: 100%; height: 84px; border-radius: 9px; position: relative; overflow: hidden; flex: none; }
+.sp-photo--cafe { background: linear-gradient(135deg, #E7C9A9, #C68B59 58%, #A97141); }
+.sp-photo--cafe::before { content: ""; position: absolute; left: 50%; top: 32%; width: 46px; height: 46px; border-radius: 50%; background: rgba(251, 247, 242, .24); transform: translate(-50%, -50%); }
+.sp-photo--cafe::after { content: ""; position: absolute; left: 50%; top: 58%; width: 34px; height: 22px; border-radius: 0 0 16px 16px; background: #FBF7F2; transform: translate(-50%, -50%); box-shadow: 0 0 0 5px rgba(255, 255, 255, .32); }
+.sp-photo--clinic { background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .85) 0 17%, transparent 18%), radial-gradient(circle at 68% 66%, rgba(255, 255, 255, .5) 0 25%, transparent 26%), linear-gradient(135deg, #A8C7BA, #6B9080); }
+.sp-photo--clinic::after { content: ""; position: absolute; left: 30%; top: 58%; width: 46px; height: 24px; border-radius: 100% 0 100% 0; background: rgba(248, 250, 249, .8); transform: rotate(-18deg); }
+
+.sp-pill { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 9px; border-radius: 999px; background: var(--sp-soft); color: var(--sp-ink); font-size: 8.5px; font-weight: 700; white-space: nowrap; }
+.sp-pill--accent { background: var(--sp-accent); color: #FFFFFF; }
+.sp-pill--block { width: 100%; }
+
+/* ① 카페 · 베이커리 — 메뉴 + 지도 타일 */
+.sp-tiles { display: grid; grid-template-columns: 1.2fr .8fr; gap: 8px; flex: none; }
+.sp-tile { display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 9px; background: var(--sp-surface); border: 1px solid rgba(62, 39, 35, .1); min-width: 0; }
+.sp-tile-title { font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--sp-accent); }
+.sp-menu-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 9.5px; }
+.sp-menu-row span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .85; }
+.sp-menu-row b { font-weight: 700; white-space: nowrap; }
+.sp-map { align-items: center; justify-content: center; gap: 5px; text-align: center; background: linear-gradient(135deg, var(--sp-soft), #E7D4BF); }
+.sp-pin { width: 16px; height: 16px; border-radius: 50% 50% 50% 0; background: var(--sp-accent); transform: rotate(-45deg); position: relative; box-shadow: 0 4px 8px -2px rgba(62, 39, 35, .4); }
+.sp-pin::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #FBF7F2; }
+
+/* ② 클리닉 · 뷰티 — 예약 버튼 강조 */
+.sp-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.sp-chips i { font-style: normal; font-size: 8.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--sp-soft); color: var(--sp-ink); white-space: nowrap; }
+.sp-cta-row { display: flex; align-items: center; gap: 8px; flex: none; }
+.sp-cta-row .sp-pill { height: 30px; font-size: 10px; }
+.sp-cta-row .sp-pill--block { flex: 1; width: auto; }
+.sp-rating { font-size: 9px; font-weight: 700; white-space: nowrap; opacity: .8; }
+
+/* ③ 학원 · 공방 · 클래스 — 커리큘럼 일정 카드 */
+.sp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.sp-head strong { display: block; margin-top: 3px; font-size: 13px; line-height: 1.28; font-weight: 700; letter-spacing: -0.03em; }
+.sp-schedule { display: grid; gap: 6px; align-content: start; flex: 1; min-height: 0; }
+.sp-class { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 9px; background: var(--sp-surface); border: 1px solid rgba(30, 41, 59, .08); min-width: 0; }
+.sp-date { width: 26px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--sp-soft); color: var(--sp-accent); font-size: 8.5px; font-weight: 800; letter-spacing: 0; flex: none; }
+.sp-class b { display: block; font-size: 10px; font-weight: 700; line-height: 1.3; }
+.sp-class small { display: block; font-size: 8.5px; opacity: .65; line-height: 1.35; }
+.sp-class--accent { background: var(--sp-soft); border-color: transparent; }
+.sp-class--accent .sp-date { background: var(--sp-accent); color: #FFFFFF; }
+
+/* ④ 로컬 서비스 · 1인 스튜디오 — 핵심 강점 + 빠른 견적 폼 */
+.sp-checks { display: flex; flex-direction: column; gap: 3px; margin-top: 2px; }
+.sp-checks li { position: relative; padding-left: 12px; font-size: 9px; line-height: 1.35; opacity: .85; }
+.sp-checks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--sp-soft); box-shadow: inset 0 0 0 2px var(--sp-accent); }
+.sp-form { display: flex; flex-direction: column; gap: 5px; padding: 9px; border-radius: 10px; background: var(--sp-soft); border: 1px solid rgba(17, 24, 39, .06); }
+.sp-input { display: block; height: 17px; border-radius: 5px; background: #FFFFFF; border: 1px solid rgba(17, 24, 39, .14); }
+.sp-form .sp-pill { height: 24px; font-size: 8.5px; }
+
+.style-body { display: flex; flex-direction: column; flex: 1; padding: 16px 2px 0; min-width: 0; }
+.style-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.style-num { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--muted); }
+.style-tag { font-size: 11px; font-weight: 600; line-height: 1.5; color: var(--accent-soft-ink); background: var(--accent-soft); padding: 2px 8px; border-radius: 999px; }
+.style-card h3 { font-size: 1.08rem; margin-bottom: 6px; letter-spacing: -0.025em; }
+.style-desc { font-size: .88rem; line-height: 1.55; color: var(--muted); }
+.style-swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 14px 0 16px; }
+.style-swatch { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.style-swatch-chip { display: block; height: 26px; border-radius: 8px; background: var(--swatch); border: 1px solid var(--line-strong); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.style-swatch-role { font-size: 10px; line-height: 1.2; color: var(--muted); }
+.style-swatch code { font-family: var(--font-mono); font-size: 10.5px; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink-2); }
+.style-cta { width: 100%; height: 46px; margin-top: auto; padding: 0 12px; font-size: .9rem; }
+
+/* 스타일 문의 클릭 시 입력 칸 강조 */
+.field textarea.style-prefill-flash { animation: stylePrefill .9s ease; }
+@keyframes stylePrefill {
+  0% { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  100% { border-color: var(--line-strong); box-shadow: 0 0 0 0 transparent; }
+}
+
+/* =========================================================
    10. 자주 묻는 질문 (FAQ)
    ========================================================= */
 .faq-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 5vw, 72px); align-items: start; }
@@ -520,6 +629,10 @@ button { cursor: pointer; }
 /* =========================================================
    13. 반응형
    ========================================================= */
+@media (max-width: 1160px) {
+  .style-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 900px) {
   .main-nav, .header-cta { display: none; }
   .menu-toggle { display: inline-flex; }
@@ -545,6 +658,7 @@ button { cursor: pointer; }
 
 @media (max-width: 560px) {
   .container { width: min(100% - 36px, var(--container)); }
+  .style-grid { grid-template-columns: 1fr; max-width: 440px; margin-inline: auto; }
   .float-a { right: 0; top: -12px; }
   .float-b { left: 0; }
   .faq-a p { padding-right: 8px; }
@@ -592,6 +706,7 @@ button { cursor: pointer; }
     <nav class="main-nav" aria-label="주요 메뉴">
       <a href="#services">서비스</a>
       <a href="#work">작업 사례</a>
+      <a href="#styles">스타일</a>
       <a href="#process">진행 과정</a>
       <a href="#pricing">요금</a>
       <a href="#faq">FAQ</a>
@@ -617,6 +732,7 @@ button { cursor: pointer; }
   <nav class="mobile-nav" id="mobile-nav" aria-label="모바일 메뉴">
     <a href="#services">서비스</a>
     <a href="#work">작업 사례</a>
+    <a href="#styles">스타일</a>
     <a href="#process">진행 과정</a>
     <a href="#pricing">요금</a>
     <a href="#faq">FAQ</a>
@@ -861,6 +977,179 @@ button { cursor: pointer; }
             <span class="tag">영상 · 포트폴리오</span>
             <h3>모션로그</h3>
             <p>1인 영상 편집자의 작업 아카이브. 국문·영문 두 가지 버전으로 해외 문의도 받습니다.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       업종별 스타일 비교 카드 4종 (★ 5-2. 선택한 스타일을 문의 폼에 자동 기입)
+       미리보기는 이미지 없이 HTML/CSS로만 만든 예시입니다.
+       ===================================================== -->
+  <section class="section" id="styles" aria-labelledby="styles-title" style="padding-top: 0;">
+    <div class="container">
+      <div class="section-head reveal">
+        <p class="eyebrow">Industry Styles</p>
+        <h2 id="styles-title">업종에 맞는 스타일을, 눈으로 고르세요.</h2>
+        <p>업종마다 잘 어울리는 배색과 구성이 다릅니다. 미리보기를 보고 마음에 드는 스타일을 고르면, 선택한 스타일이 문의 내용에 자동으로 담깁니다.</p>
+      </div>
+      <div class="style-grid">
+
+        <!-- ① 카페 · 베이커리 -->
+        <article class="style-card style-card--cafe reveal">
+          <div class="style-preview" aria-hidden="true">
+            <div class="sp-top">
+              <span class="sp-logo">CREMA</span>
+              <span class="sp-nav"><i></i><i></i><i></i></span>
+            </div>
+            <div class="sp-hero">
+              <div class="sp-hero-copy">
+                <span class="sp-eyebrow">Bakery · Cafe</span>
+                <strong>오늘의 빵,<br>오늘의 커피</strong>
+                <span class="sp-text">매일 아침 굽는 동네 베이커리</span>
+                <span class="sp-pill sp-pill--accent">메뉴 보기</span>
+              </div>
+              <div class="sp-photo sp-photo--cafe"></div>
+            </div>
+            <div class="sp-tiles">
+              <div class="sp-tile">
+                <span class="sp-tile-title">Menu</span>
+                <span class="sp-menu-row"><span>아메리카노</span><b>4,500</b></span>
+                <span class="sp-menu-row"><span>크루아상</span><b>3,800</b></span>
+              </div>
+              <div class="sp-tile sp-map">
+                <span class="sp-pin"></span>
+                <span class="sp-tile-title">오시는 길</span>
+              </div>
+            </div>
+          </div>
+          <div class="style-body">
+            <div class="style-meta"><span class="style-num">01</span><span class="style-tag">따뜻한 · 감성</span></div>
+            <h3>카페 · 베이커리</h3>
+            <p class="style-desc">감성적인 메뉴와 오시는 길을 한눈에. 크림과 에스프레소 배색으로 따뜻한 매장 분위기를 그대로 전합니다.</p>
+            <ul class="style-swatches" aria-label="카페 · 베이커리 배색: 크림, 에스프레소, 캐러멜">
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#FBF7F2" aria-hidden="true"></span><span class="style-swatch-role">배경</span><code>#FBF7F2</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#3E2723" aria-hidden="true"></span><span class="style-swatch-role">본문</span><code>#3E2723</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#C68B59" aria-hidden="true"></span><span class="style-swatch-role">포인트</span><code>#C68B59</code></li>
+            </ul>
+            <button type="button" class="btn btn-ghost style-cta" data-style-prefix="[선택 스타일: 카페 · 베이커리 (크림/에스프레소)]">
+              이 스타일로 문의
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/><path d="m11 5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- ② 클리닉 · 뷰티 -->
+        <article class="style-card style-card--clinic reveal">
+          <div class="style-preview" aria-hidden="true">
+            <div class="sp-top">
+              <span class="sp-logo">SAGE CLINIC</span>
+              <span class="sp-nav"><i></i><i></i><i></i></span>
+            </div>
+            <div class="sp-hero">
+              <div class="sp-hero-copy">
+                <span class="sp-eyebrow">Skin Clinic</span>
+                <strong>피부 본연의<br>건강함을 찾는 곳</strong>
+                <span class="sp-chips"><i>✓ 1:1 상담</i><i>✓ 예약제</i></span>
+              </div>
+              <div class="sp-photo sp-photo--clinic"></div>
+            </div>
+            <div class="sp-cta-row">
+              <span class="sp-pill sp-pill--accent sp-pill--block">온라인 예약하기</span>
+              <span class="sp-rating">★ 4.9 · 후기 128</span>
+            </div>
+          </div>
+          <div class="style-body">
+            <div class="style-meta"><span class="style-num">02</span><span class="style-tag">깨끗한 · 신뢰</span></div>
+            <h3>클리닉 · 뷰티</h3>
+            <p class="style-desc">화이트와 세이지로 깨끗하고 신뢰감 있는 인상을 만듭니다. 예약 버튼을 선명하게 강조해 첫 화면에서 바로 예약으로 이어집니다.</p>
+            <ul class="style-swatches" aria-label="클리닉 · 뷰티 배색: 화이트, 세이지, 딥 그린">
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#F8FAF9" aria-hidden="true"></span><span class="style-swatch-role">배경</span><code>#F8FAF9</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#1E3A34" aria-hidden="true"></span><span class="style-swatch-role">본문</span><code>#1E3A34</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#6B9080" aria-hidden="true"></span><span class="style-swatch-role">포인트</span><code>#6B9080</code></li>
+            </ul>
+            <button type="button" class="btn btn-ghost style-cta" data-style-prefix="[선택 스타일: 클리닉 · 뷰티 (화이트/세이지)]">
+              이 스타일로 문의
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/><path d="m11 5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- ③ 학원 · 공방 · 클래스 -->
+        <article class="style-card style-card--academy reveal">
+          <div class="style-preview" aria-hidden="true">
+            <div class="sp-top">
+              <span class="sp-logo">CLASS ROOM</span>
+              <span class="sp-nav"><i></i><i></i><i></i></span>
+            </div>
+            <div class="sp-head">
+              <div>
+                <span class="sp-eyebrow">Workshop</span>
+                <strong>배움을 시작하는 수업</strong>
+              </div>
+              <span class="sp-pill sp-pill--accent">커리큘럼</span>
+            </div>
+            <div class="sp-schedule">
+              <div class="sp-class"><span class="sp-date">화</span><div><b>도자기 입문</b><small>19:00 · 4주 과정</small></div></div>
+              <div class="sp-class"><span class="sp-date">목</span><div><b>수채화 기초</b><small>19:30 · 6주 과정</small></div></div>
+              <div class="sp-class sp-class--accent"><span class="sp-date">토</span><div><b>원데이 클래스</b><small>11:00 · 2시간</small></div></div>
+            </div>
+          </div>
+          <div class="style-body">
+            <div class="style-meta"><span class="style-num">03</span><span class="style-tag">밝은 · 또렷</span></div>
+            <h3>학원 · 공방 · 클래스</h3>
+            <p class="style-desc">밝은 아이보리 바탕에 인디고 포인트로 차분하고 또렷하게. 커리큘럼과 일정을 카드형으로 정리해 수강생이 한눈에 비교할 수 있습니다.</p>
+            <ul class="style-swatches" aria-label="학원 · 공방 · 클래스 배색: 아이보리, 슬레이트, 인디고">
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#F7F8FC" aria-hidden="true"></span><span class="style-swatch-role">배경</span><code>#F7F8FC</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#1E293B" aria-hidden="true"></span><span class="style-swatch-role">본문</span><code>#1E293B</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#4F46E5" aria-hidden="true"></span><span class="style-swatch-role">포인트</span><code>#4F46E5</code></li>
+            </ul>
+            <button type="button" class="btn btn-ghost style-cta" data-style-prefix="[선택 스타일: 학원 · 공방 · 클래스 (아이보리/인디고)]">
+              이 스타일로 문의
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/><path d="m11 5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </article>
+
+        <!-- ④ 로컬 서비스 · 1인 스튜디오 -->
+        <article class="style-card style-card--local reveal">
+          <div class="style-preview" aria-hidden="true">
+            <div class="sp-top">
+              <span class="sp-logo">MONO STUDIO</span>
+              <span class="sp-nav"><i></i><i></i><i></i></span>
+            </div>
+            <div class="sp-hero">
+              <div class="sp-hero-copy">
+                <span class="sp-eyebrow">Local Service</span>
+                <strong>빠르고 정확하게,<br>한 사람이 끝까지</strong>
+                <ul class="sp-checks">
+                  <li>당일 방문 상담</li>
+                  <li>투명한 견적 안내</li>
+                  <li>직접 책임 시공</li>
+                </ul>
+              </div>
+              <div class="sp-form">
+                <span class="sp-input"></span>
+                <span class="sp-input"></span>
+                <span class="sp-pill sp-pill--accent sp-pill--block">빠른 견적 받기</span>
+              </div>
+            </div>
+          </div>
+          <div class="style-body">
+            <div class="style-meta"><span class="style-num">04</span><span class="style-tag">모던 · 간결</span></div>
+            <h3>로컬 서비스 · 1인 스튜디오</h3>
+            <p class="style-desc">화이트와 슬레이트로 군더더기 없이 깔끔하게. 핵심 강점 세 가지와 빠른 견적 폼을 앞세워 방문자의 문의를 바로 이끌어냅니다.</p>
+            <ul class="style-swatches" aria-label="로컬 서비스 · 1인 스튜디오 배색: 화이트, 슬레이트, 스카이 블루">
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#FFFFFF" aria-hidden="true"></span><span class="style-swatch-role">배경</span><code>#FFFFFF</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#111827" aria-hidden="true"></span><span class="style-swatch-role">본문</span><code>#111827</code></li>
+              <li class="style-swatch"><span class="style-swatch-chip" style="--swatch:#0EA5E9" aria-hidden="true"></span><span class="style-swatch-role">포인트</span><code>#0EA5E9</code></li>
+            </ul>
+            <button type="button" class="btn btn-ghost style-cta" data-style-prefix="[선택 스타일: 로컬 서비스 · 1인 스튜디오 (모던 라이트/슬레이트)]">
+              이 스타일로 문의
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12"/><path d="m11 5 5 5-5 5"/></svg>
+            </button>
           </div>
         </article>
 
@@ -1123,6 +1412,7 @@ button { cursor: pointer; }
         <ul>
           <li><a href="#services">서비스</a></li>
           <li><a href="#work">작업 사례</a></li>
+          <li><a href="#styles">스타일</a></li>
           <li><a href="#process">진행 과정</a></li>
           <li><a href="#pricing">요금</a></li>
           <li><a href="#faq">FAQ</a></li>
@@ -1335,6 +1625,29 @@ button { cursor: pointer; }
   var nameInput = document.getElementById('field-name');
   var contactInput = document.getElementById('field-contact');
   var messageInput = document.getElementById('field-message');
+
+  /* --- 업종별 스타일 카드: 선택한 스타일을 문의 내용 맨 앞에 자동 기입 --- */
+  var styleButtons = document.querySelectorAll('.style-cta[data-style-prefix]');
+  var contactSection = document.getElementById('contact');
+  styleButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var prefix = btn.getAttribute('data-style-prefix') || '';
+      if (messageInput) {
+        /* 이미 선택한 스타일 안내가 맨 앞에 있으면 지우고 새 스타일로 교체 (중복 방지) */
+        var body = messageInput.value.replace(/^\s+/, '').replace(/^\[(?:선택 스타일|Selected style):[^\]]*\]\s*/, '');
+        messageInput.value = prefix + (body ? '\n' + body : ' ');
+        messageInput.classList.remove('style-prefill-flash');
+        void messageInput.offsetWidth;
+        messageInput.classList.add('style-prefill-flash');
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      }
+      if (messageInput) {
+        try { messageInput.focus({ preventScroll: true }); } catch (e) { messageInput.focus(); }
+      }
+    });
+  });
 
   function showStatus(kind, message) {
     if (!statusEl) return;
