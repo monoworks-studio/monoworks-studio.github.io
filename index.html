@@ -423,6 +423,8 @@ button { cursor: pointer; }
 .plan-price { display: flex; align-items: baseline; gap: 6px; margin-top: 20px; }
 .plan-price strong { font-size: 1.95rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; }
 .plan-price span { font-size: .85rem; color: var(--muted); }
+.plan-price-was { white-space: nowrap; }
+.plan-price-was del { text-decoration-thickness: 1px; }
 .plan-features { display: grid; gap: 11px; margin: 22px 0 26px; flex: 1; align-content: start; }
 .plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: .93rem; color: var(--ink-2); }
 .plan-features svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--accent); }
@@ -1219,10 +1221,10 @@ button { cursor: pointer; }
         </article>
 
         <article class="plan plan--featured reveal">
-          <span class="plan-badge">가장 많이 선택</span>
+          <span class="plan-badge">첫 리뷰 특가 · 선착순 3건</span>
           <h3 class="plan-title">원페이지 <span>One-page</span></h3>
           <p class="plan-desc">소상공인·1인 창업자용 원페이지 홈페이지 + 문의폼</p>
-          <div class="plan-price"><strong>₩120,000</strong></div>
+          <div class="plan-price"><strong>₩70,000</strong><span class="plan-price-was">정가 <del>₩120,000</del></span></div>
           <ul class="plan-features">
             <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>모바일·PC 반응형 원페이지 (7섹션 이내)</li>
             <li><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 10.5 4 4 8-9"/></svg>문의 폼 + 이메일 알림 연동</li>
